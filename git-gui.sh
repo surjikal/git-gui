@@ -1324,10 +1324,9 @@ set last_revert_enc {}
 set nullid [string repeat 0 $hashlength]
 set nullid2 "[string repeat 0 [expr $hashlength - 1]]1"
 
+set display_untracked 0
 if {[is_config_true gui.displayuntracked]} {
 	set display_untracked 1
-} else {
-	set display_untracked 0
 }
 
 ######################################################################
