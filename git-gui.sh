@@ -2434,7 +2434,7 @@ proc select_first_diff {after} {
 	global ui_workdir
 
 	if {[find_next_diff $ui_workdir {} 1 {^_?U}] ||
-	    [find_next_diff $ui_workdir {} 1 {[^O]$}]} {
+		[find_next_diff $ui_workdir {} 1 {[^O]$}]} {
 		next_diff $after
 	} else {
 		uplevel #0 $after
@@ -3093,7 +3093,7 @@ proc normalize_relpath {path} {
 	foreach item [file split $path] {
 		if {$item eq {.}} continue
 		if {$item eq {..} && [llength $elements] > 0
-		    && [lindex $elements end] ne {..}} {
+			&& [lindex $elements end] ne {..}} {
 			set elements [lrange $elements 0 end-1]
 			continue
 		}
