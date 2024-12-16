@@ -7,3 +7,4 @@ git-gui
 git-gui--askpass
 git-gui--askyesno
 lib/tclIndex
+**/.config/git/gitk
