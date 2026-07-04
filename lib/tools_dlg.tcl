@@ -180,6 +180,7 @@ field w_names        ; # name list
 
 constructor dialog {} {
 	global repo_config global_config system_config
+	global color_accent
 
 	load_config 1
 
@@ -221,13 +222,13 @@ constructor dialog {} {
 
 		$w_names insert end $fullname
 		if {![info exists global_config(guitool.$fullname.cmd)]} {
-			$w_names itemconfigure end -foreground blue
+			$w_names itemconfigure end -foreground $color_accent
 			incr local_cnt
 		}
 	}
 
 	if {$local_cnt > 0} {
-		ttk::label $w.colorlbl -foreground blue \
+		ttk::label $w.colorlbl -foreground $color_accent \
 			-text [mc "(Blue denotes repository-local tools)"]
 		pack $w.colorlbl -fill x -pady 5 -padx 5
 	}

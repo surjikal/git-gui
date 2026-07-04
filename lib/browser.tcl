@@ -22,6 +22,7 @@ field ls_buf     {}; # Buffered record output from ls-tree
 
 constructor new {commit {path {}}} {
 	global cursor_ptr M1B
+	global color_bg color_fg
 	make_dialog top w
 	wm withdraw $top
 	wm title $top [mc "%s (%s): File Browser" [appname] [reponame]]
@@ -44,7 +45,7 @@ constructor new {commit {path {}}} {
 
 	ttk::frame $w.list
 	set w_list $w.list.l
-	text $w_list -background white -foreground black \
+	text $w_list -background $color_bg -foreground $color_fg \
 		-borderwidth 0 \
 		-cursor $cursor_ptr \
 		-state disabled \

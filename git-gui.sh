@@ -378,16 +378,33 @@ set _reponame {}
 set _shellpath {@@SHELL_PATH@@}
 
 
-# variables for theming
-set color_green        {#49D86D}
-set color_purple       {#4a405c}
-set color_blue         {#C4A9F4}
-set color_red          {#FF6E67}
-set color_cyan         {#9AEDFD}
-set color_cyan_bright  {#E2EFFA}
-set color_green_bright {#88F397}
-set color_grey         {#333333}
-set color_black        {#000000}
+# variables for theming -- GitHub Dark inspired palette
+set color_bg             {#0d1117} ;# app canvas / text widget background
+set color_bg_panel       {#161b22} ;# raised panels: headers, toolbars
+set color_bg_overlay     {#21262d} ;# buttons, inputs, menus
+set color_bg_active      {#30363d} ;# hover / pressed state
+set color_border         {#30363d}
+set color_border_muted   {#21262d}
+set color_fg             {#e6edf3}
+set color_fg_muted       {#8b949e}
+set color_fg_subtle      {#6e7681}
+set color_accent         {#58a6ff}
+set color_accent_emphasis {#1f6feb}
+set color_success        {#3fb950}
+set color_success_emphasis {#238636}
+set color_danger         {#f85149}
+set color_danger_emphasis {#da3633}
+set color_attention      {#d29922}
+set color_selection_bg   {#264f78}
+set color_selection_fg   {#e6edf3}
+
+# legacy names kept for diff tags / file-status icons, retargeted to the
+# dark palette above.
+set color_green $color_success
+set color_blue  {#a5a2ff}
+set color_red   $color_danger
+set color_cyan  $color_accent
+set color_black {#010409}
 
 
 
@@ -768,6 +785,173 @@ if {![is_MacOSX]} {
 	option add *RadioButton.anchor w startupFile
 }
 unset class
+
+######################################################################
+##
+## dark theme (GitHub Dark inspired)
+
+# Native themes (aqua on macOS, vista/xpnative on Windows) largely ignore
+# ttk::style color configuration for buttons/entries/etc, so switch to
+# "clam" -- a pure-Tcl theme that honors every color we set below -- to
+# get a consistent, fully custom dark appearance everywhere.
+ttk::style theme use clam
+
+ttk::style configure . \
+	-background $color_bg \
+	-foreground $color_fg \
+	-fieldbackground $color_bg_overlay \
+	-troughcolor $color_bg \
+	-selectbackground $color_selection_bg \
+	-selectforeground $color_selection_fg \
+	-bordercolor $color_border \
+	-lightcolor $color_bg_overlay \
+	-darkcolor $color_bg_overlay \
+	-insertcolor $color_fg \
+	-font font_ui
+option add *background $color_bg
+option add *foreground $color_fg
+option add *activeBackground $color_bg_active
+option add *activeForeground $color_fg
+option add *selectBackground $color_selection_bg
+option add *selectForeground $color_selection_fg
+option add *disabledForeground $color_fg_subtle
+option add *insertBackground $color_fg
+option add *highlightBackground $color_bg
+option add *highlightColor $color_accent
+option add *troughColor $color_bg
+option add *Listbox.background $color_bg
+option add *Listbox.foreground $color_fg
+option add *Listbox.selectBackground $color_selection_bg
+option add *Listbox.selectForeground $color_selection_fg
+option add *TCombobox*Listbox.background $color_bg_overlay
+option add *TCombobox*Listbox.foreground $color_fg
+option add *TCombobox*Listbox.selectBackground $color_selection_bg
+option add *TCombobox*Listbox.selectForeground $color_selection_fg
+
+ttk::style configure TFrame -background $color_bg
+ttk::style configure TLabel -background $color_bg -foreground $color_fg
+ttk::style configure TLabelframe \
+	-background $color_bg -bordercolor $color_border
+ttk::style configure TLabelframe.Label \
+	-background $color_bg -foreground $color_fg_muted
+
+ttk::style configure TButton \
+	-background $color_bg_overlay \
+	-foreground $color_fg \
+	-bordercolor $color_border \
+	-lightcolor $color_bg_overlay \
+	-darkcolor $color_bg_overlay \
+	-padding {10 5} \
+	-relief flat \
+	-focusthickness 1 \
+	-focuscolor $color_accent
+ttk::style map TButton \
+	-background [list active $color_bg_active pressed $color_bg_active disabled $color_bg_panel] \
+	-foreground [list disabled $color_fg_subtle] \
+	-bordercolor [list focus $color_accent active $color_border]
+
+ttk::style configure TMenubutton \
+	-background $color_bg_overlay \
+	-foreground $color_fg \
+	-bordercolor $color_border \
+	-arrowcolor $color_fg_muted \
+	-padding {8 4}
+ttk::style map TMenubutton \
+	-background [list active $color_bg_active]
+
+ttk::style configure TCheckbutton \
+	-background $color_bg -foreground $color_fg -focuscolor $color_accent
+ttk::style map TCheckbutton \
+	-background [list active $color_bg] \
+	-foreground [list disabled $color_fg_subtle]
+ttk::style configure TRadiobutton \
+	-background $color_bg -foreground $color_fg -focuscolor $color_accent
+ttk::style map TRadiobutton \
+	-background [list active $color_bg] \
+	-foreground [list disabled $color_fg_subtle]
+
+ttk::style configure TEntry \
+	-fieldbackground $color_bg_overlay \
+	-foreground $color_fg \
+	-bordercolor $color_border \
+	-lightcolor $color_bg_overlay \
+	-darkcolor $color_bg_overlay \
+	-insertcolor $color_fg \
+	-padding 5
+ttk::style map TEntry \
+	-bordercolor [list focus $color_accent] \
+	-fieldbackground [list disabled $color_bg_panel]
+
+ttk::style configure TSpinbox \
+	-fieldbackground $color_bg_overlay \
+	-foreground $color_fg \
+	-bordercolor $color_border \
+	-arrowcolor $color_fg_muted \
+	-insertcolor $color_fg \
+	-padding 4
+ttk::style map TSpinbox \
+	-bordercolor [list focus $color_accent]
+
+ttk::style configure TCombobox \
+	-fieldbackground $color_bg_overlay \
+	-background $color_bg_overlay \
+	-foreground $color_fg \
+	-bordercolor $color_border \
+	-arrowcolor $color_fg_muted \
+	-insertcolor $color_fg \
+	-padding 5
+ttk::style map TCombobox \
+	-fieldbackground [list readonly $color_bg_overlay] \
+	-foreground [list disabled $color_fg_subtle] \
+	-bordercolor [list focus $color_accent]
+
+foreach orient {Horizontal Vertical} {
+	ttk::style configure ${orient}.TScrollbar \
+		-background $color_bg_panel \
+		-troughcolor $color_bg \
+		-bordercolor $color_bg \
+		-arrowcolor $color_fg_muted \
+		-lightcolor $color_bg_panel \
+		-darkcolor $color_bg_panel
+	ttk::style map ${orient}.TScrollbar \
+		-background [list active $color_bg_active] \
+		-arrowcolor [list active $color_fg]
+}
+
+ttk::style configure TPanedwindow -background $color_bg
+ttk::style configure Sash \
+	-sashthickness 6 -gripcount 0 -lightcolor $color_bg -darkcolor $color_bg
+
+ttk::style configure TSeparator -background $color_border
+
+ttk::style configure TProgressbar \
+	-background $color_accent_emphasis -troughcolor $color_bg_overlay \
+	-bordercolor $color_bg_overlay
+
+ttk::style configure TNotebook -background $color_bg -bordercolor $color_border
+ttk::style configure TNotebook.Tab \
+	-background $color_bg_panel -foreground $color_fg_muted -padding {10 4}
+ttk::style map TNotebook.Tab \
+	-background [list selected $color_bg] \
+	-foreground [list selected $color_fg]
+
+ttk::style configure Treeview \
+	-background $color_bg -fieldbackground $color_bg -foreground $color_fg
+ttk::style configure Treeview.Heading \
+	-background $color_bg_panel -foreground $color_fg_muted -relief flat
+ttk::style map Treeview \
+	-background [list selected $color_selection_bg] \
+	-foreground [list selected $color_selection_fg]
+ttk::style map Treeview.Heading \
+	-background [list active $color_bg_active]
+
+# lib/themed.tcl's color::sync_with_theme looks colors up from a style
+# literally named "Default" -- configure it explicitly so the lookup
+# always resolves rather than relying on ttk's fallback behavior.
+ttk::style configure Default \
+	-selectbackground $color_selection_bg -selectforeground $color_selection_fg
+
+. configure -background $color_bg
 
 if {[is_Windows] || [is_MacOSX]} {
 	option add *Menu.tearOff 0
@@ -1958,7 +2142,7 @@ static unsigned char mask_bits[] = {
 	0xfe, 0x1f, 0xfe, 0x1f, 0xfe, 0x1f};
 }
 
-image create bitmap file_plain -background white -foreground $color_black -data {
+image create bitmap file_plain -background $color_bg -foreground $color_fg_muted -data {
 #define plain_width 14
 #define plain_height 15
 static unsigned char plain_bits[] = {
@@ -1967,7 +2151,7 @@ static unsigned char plain_bits[] = {
 	0x02, 0x10, 0x02, 0x10, 0xfe, 0x1f};
 } -maskdata $filemask
 
-image create bitmap file_mod -background white -foreground $color_cyan -data {
+image create bitmap file_mod -background $color_bg -foreground $color_cyan -data {
 #define mod_width 14
 #define mod_height 15
 static unsigned char mod_bits[] = {
@@ -1976,7 +2160,7 @@ static unsigned char mod_bits[] = {
 	0xfa, 0x17, 0x02, 0x10, 0xfe, 0x1f};
 } -maskdata $filemask
 
-image create bitmap file_fulltick -background white -foreground $color_green -data {
+image create bitmap file_fulltick -background $color_bg -foreground $color_green -data {
 #define file_fulltick_width 14
 #define file_fulltick_height 15
 static unsigned char file_fulltick_bits[] = {
@@ -1985,7 +2169,7 @@ static unsigned char file_fulltick_bits[] = {
 	0x62, 0x10, 0x02, 0x10, 0xfe, 0x1f};
 } -maskdata $filemask
 
-image create bitmap file_question -background white -foreground $color_red -data {
+image create bitmap file_question -background $color_bg -foreground $color_red -data {
 #define file_question_width 14
 #define file_question_height 15
 static unsigned char file_question_bits[] = {
@@ -1994,7 +2178,7 @@ static unsigned char file_question_bits[] = {
 	0x62, 0x10, 0x02, 0x10, 0xfe, 0x1f};
 } -maskdata $filemask
 
-image create bitmap file_removed -background white -foreground $color_red -data {
+image create bitmap file_removed -background $color_bg -foreground $color_red -data {
 #define file_removed_width 14
 #define file_removed_height 15
 static unsigned char file_removed_bits[] = {
@@ -2003,7 +2187,7 @@ static unsigned char file_removed_bits[] = {
 	0x1a, 0x16, 0x02, 0x10, 0xfe, 0x1f};
 } -maskdata $filemask
 
-image create bitmap file_merge -background white -foreground $color_blue -data {
+image create bitmap file_merge -background $color_bg -foreground $color_blue -data {
 #define file_merge_width 14
 #define file_merge_height 15
 static unsigned char file_merge_bits[] = {
@@ -2012,7 +2196,7 @@ static unsigned char file_merge_bits[] = {
 	0xfa, 0x17, 0x02, 0x10, 0xfe, 0x1f};
 } -maskdata $filemask
 
-image create bitmap file_statechange -background white -foreground $color_green -data {
+image create bitmap file_statechange -background $color_bg -foreground $color_green -data {
 #define file_statechange_width 14
 #define file_statechange_height 15
 static unsigned char file_statechange_bits[] = {
@@ -3273,7 +3457,7 @@ pack .vpane -anchor n -side top -fill both -expand 1
 
 textframe .vpane.files.workdir -height 100 -width 200
 tlabel .vpane.files.workdir.title -text [mc "Unstaged Changes"] \
-	-background lightsalmon -foreground black
+	-background $color_bg_panel -foreground $color_danger
 ttext $ui_workdir \
 	-borderwidth 0 \
 	-width 20 -height 10 \
@@ -3295,7 +3479,7 @@ pack $ui_workdir -side left -fill both -expand 1
 textframe .vpane.files.index -height 100 -width 200
 tlabel .vpane.files.index.title \
 	-text [mc "Staged Changes (Will Commit)"] \
-	-background lightgreen -foreground black
+	-background $color_bg_panel -foreground $color_success
 ttext $ui_index \
 	-borderwidth 0 \
 	-width 20 -height 10 \
@@ -3469,21 +3653,21 @@ proc trace_current_diff_path {varname args} {
 }
 trace add variable current_diff_path write trace_current_diff_path
 
-gold_frame .vpane.lower.diff.header
+gold_frame .vpane.lower.diff.header -background $color_bg_panel
 tlabel .vpane.lower.diff.header.status \
-	-background gold \
-	-foreground black \
+	-background $color_bg_panel \
+	-foreground $color_fg_muted \
 	-width $max_status_desc \
 	-anchor w \
 	-justify left
 tlabel .vpane.lower.diff.header.file \
-	-background gold \
-	-foreground black \
+	-background $color_bg_panel \
+	-foreground $color_fg \
 	-anchor w \
 	-justify left
 tlabel .vpane.lower.diff.header.path \
-	-background gold \
-	-foreground blue \
+	-background $color_bg_panel \
+	-foreground $color_accent \
 	-anchor w \
 	-justify left \
 	-font [eval font create [font configure font_ui] -underline 1] \
@@ -3532,7 +3716,7 @@ pack $ui_diff -side left -fill both -expand 1
 pack .vpane.lower.diff.header -side top -fill x
 pack .vpane.lower.diff.body -side bottom -fill both -expand 1
 
-foreach {n c} {0 black 1 red4 2 green4 3 yellow4 4 blue4 5 magenta4 6 cyan4 7 grey60} {
+foreach {n c} {0 #6e7681 1 #f85149 2 #3fb950 3 #d29922 4 #58a6ff 5 #bc8cff 6 #39c5cf 7 #b1bac4} {
 	$ui_diff tag configure clr4$n -background $c
 	$ui_diff tag configure clri4$n -foreground $c
 	$ui_diff tag configure clr3$n -foreground $c
@@ -3541,44 +3725,45 @@ foreach {n c} {0 black 1 red4 2 green4 3 yellow4 4 blue4 5 magenta4 6 cyan4 7 gr
 $ui_diff tag configure clr1 -font font_diffbold
 $ui_diff tag configure clr4 -underline 1
 
-$ui_diff tag conf d_info -foreground $color_cyan -font font_diffbold
-$ui_diff tag conf d_rescan -foreground $color_cyan -underline 1 -font font_diffbold
+$ui_diff tag conf d_info -foreground $color_accent -font font_diffbold
+$ui_diff tag conf d_rescan -foreground $color_accent -underline 1 -font font_diffbold
 $ui_diff tag bind d_rescan <Button-1> { clear_diff; rescan ui_ready 0 }
 
 $ui_diff tag conf d_cr -elide true
 $ui_diff tag conf d_@ \
-	-foreground $color_black \
-	-background $color_purple
+	-foreground $color_accent \
+	-background $color_bg_panel \
+	-font font_diffbold
 
-$ui_diff tag conf d_+ -foreground $color_green
-$ui_diff tag conf d_- -foreground $color_red
+$ui_diff tag conf d_+ -foreground $color_green -background {#0a2818}
+$ui_diff tag conf d_- -foreground $color_red -background {#2d0f0f}
 
-$ui_diff tag conf d_++ -foreground $color_green
-$ui_diff tag conf d_-- -foreground $color_red
+$ui_diff tag conf d_++ -foreground $color_green -background {#0a2818}
+$ui_diff tag conf d_-- -foreground $color_red -background {#2d0f0f}
 $ui_diff tag conf d_+s \
-	-foreground $color_black \
-	-background $color_green_bright
+	-foreground $color_fg \
+	-background {#1b4d2e}
 $ui_diff tag conf d_-s \
-	-foreground black \
-	-background $color_cyan_bright
+	-foreground $color_fg \
+	-background {#6e1414}
 $ui_diff tag conf d_s+ \
-	-foreground $color_black \
-	-background $color_green_bright
+	-foreground $color_fg \
+	-background {#1b4d2e}
 $ui_diff tag conf d_s- \
-	-foreground $color_black \
-	-background $color_red
+	-foreground $color_fg \
+	-background {#6e1414}
 
 $ui_diff tag conf d< \
-	-foreground orange \
+	-foreground $color_attention \
 	-font font_diffbold
 $ui_diff tag conf d| \
-	-foreground orange \
+	-foreground $color_attention \
 	-font font_diffbold
 $ui_diff tag conf d= \
-	-foreground orange \
+	-foreground $color_attention \
 	-font font_diffbold
 $ui_diff tag conf d> \
-	-foreground orange \
+	-foreground $color_attention \
 	-font font_diffbold
 
 $ui_diff tag raise sel
@@ -4035,7 +4220,7 @@ if {[winfo exists $ui_comm]} {
 
 	# Grey out comment lines (which are stripped from the final commit message by
 	# wash_commit_message).
-	$ui_comm tag configure commit_comment -foreground gray
+	$ui_comm tag configure commit_comment -foreground $color_fg_muted
 	proc dim_commit_comment_lines {} {
 		global ui_comm comment_string
 		$ui_comm tag remove commit_comment 1.0 end
@@ -4088,7 +4273,7 @@ after 1 {
 	}
 
 	if {[is_enabled nocommitmsg]} {
-		$ui_comm configure -state disabled -background gray
+		$ui_comm configure -state disabled -background $color_bg_panel
 	}
 }
 if {[is_enabled multicommit] && ![is_config_false gui.gcwarning]} {

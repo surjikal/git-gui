@@ -71,6 +71,7 @@ proc ask_popup {msg} {
 }
 
 proc hook_failed_popup {hook msg {is_fatal 1}} {
+	global color_bg color_fg
 	set w .hookfail
 	Dialog $w
 	wm withdraw $w
@@ -81,8 +82,8 @@ proc hook_failed_popup {hook msg {is_fatal 1}} {
 		-justify left \
 		-font font_uibold
 	text $w.m.t \
-		-background white \
-		-foreground black \
+		-background $color_bg \
+		-foreground $color_fg \
 		-borderwidth 1 \
 		-relief sunken \
 		-width 80 -height 10 \

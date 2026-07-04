@@ -26,6 +26,7 @@ field sorted_recent       ; # recent repositories (sorted)
 
 constructor pick {} {
 	global M1T M1B
+	global color_accent
 
 	if {[set maxrecent [get_config gui.maxrecentrepo]] eq {}} {
 		set maxrecent 10
@@ -89,7 +90,7 @@ constructor pick {} {
 		-height 3
 	pack $opts -anchor w -fill x
 
-	$opts tag conf link_new -foreground blue -underline 1
+	$opts tag conf link_new -foreground $color_accent -underline 1
 	$opts tag bind link_new <1> [cb _next new]
 	$opts insert end [mc "Create New Repository"] link_new
 	$opts insert end "\n"
@@ -102,7 +103,7 @@ constructor pick {} {
 		bind $top <$M1B-N> [cb _next new]
 	}
 
-	$opts tag conf link_clone -foreground blue -underline 1
+	$opts tag conf link_clone -foreground $color_accent -underline 1
 	$opts tag bind link_clone <1> [cb _next clone]
 	$opts insert end [mc "Clone Existing Repository"] link_clone
 	$opts insert end "\n"
@@ -120,7 +121,7 @@ constructor pick {} {
 		bind $top <$M1B-[string toupper $key]> [cb _next clone]
 	}
 
-	$opts tag conf link_open -foreground blue -underline 1
+	$opts tag conf link_open -foreground $color_accent -underline 1
 	$opts tag bind link_open <1> [cb _next open]
 	$opts insert end [mc "Open Existing Repository"] link_open
 	$opts insert end "\n"
@@ -161,7 +162,7 @@ constructor pick {} {
 			-width 50 \
 			-height $lenrecent
 		$w_recentlist tag conf link \
-			-foreground blue \
+			-foreground $color_accent \
 			-underline 1
 		set home $::env(HOME)
 		set home "[file normalize $home]/"
