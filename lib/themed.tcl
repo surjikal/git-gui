@@ -223,6 +223,9 @@ proc paddedlabel {w args} {
 proc Dialog {w args} {
 	eval [linsert $args 0 toplevel $w -class Dialog]
 	catch {wm attributes $w -type dialog}
+	if {[is_MacOSX]} {
+		catch {wm attributes $w -appearance darkaqua}
+	}
 	pave_toplevel $w
 	return $w
 }

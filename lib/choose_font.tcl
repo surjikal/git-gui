@@ -37,11 +37,11 @@ constructor pick {path title a_family a_size} {
 	pack $w.header -side top -fill x
 
 	ttk::frame $w.buttons
-	ttk::button $w.buttons.select \
+	rbutton $w.buttons.select \
 		-text [mc Select] \
 		-default active \
 		-command [cb _select]
-	ttk::button $w.buttons.cancel \
+	rbutton $w.buttons.cancel \
 		-text [mc Cancel] \
 		-command [list destroy $w]
 	pack $w.buttons.select -side right

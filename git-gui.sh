@@ -385,6 +385,7 @@ set color_bg_overlay     {#21262d} ;# buttons, inputs, menus
 set color_bg_active      {#30363d} ;# hover / pressed state
 set color_border         {#30363d}
 set color_border_muted   {#21262d}
+set color_border_emphasis {#484f58} ;# crisper border for chip-like controls
 set color_fg             {#e6edf3}
 set color_fg_muted       {#8b949e}
 set color_fg_subtle      {#6e7681}
@@ -395,8 +396,12 @@ set color_success_emphasis {#238636}
 set color_danger         {#f85149}
 set color_danger_emphasis {#da3633}
 set color_attention      {#d29922}
-set color_selection_bg   {#264f78}
-set color_selection_fg   {#e6edf3}
+# GitHub's own selected/active-row color is this same solid accent blue
+# (it's also what -default buttons and checked checkboxes use), rather
+# than a desaturated navy -- keeps selection state consistent across the
+# app and gives light text much stronger contrast against it.
+set color_selection_bg   $color_accent_emphasis
+set color_selection_fg   {#ffffff}
 
 # legacy names kept for diff tags / file-status icons, retargeted to the
 # dark palette above.
@@ -835,45 +840,42 @@ ttk::style configure TLabelframe \
 ttk::style configure TLabelframe.Label \
 	-background $color_bg -foreground $color_fg_muted
 
-ttk::style configure TButton \
-	-background $color_bg_overlay \
-	-foreground $color_fg \
-	-bordercolor $color_border \
-	-lightcolor $color_bg_overlay \
-	-darkcolor $color_bg_overlay \
-	-padding {10 5} \
-	-relief flat \
-	-focusthickness 1 \
-	-focuscolor $color_accent
-ttk::style map TButton \
-	-background [list active $color_bg_active pressed $color_bg_active disabled $color_bg_panel] \
-	-foreground [list disabled $color_fg_subtle] \
-	-bordercolor [list focus $color_accent active $color_border]
+# A raised bar (toolbars, header controls) that sits a step lighter than the
+# canvas so the chip-like buttons/controls placed on it have something to
+# visibly contrast against, instead of blending into the window background.
+ttk::style configure Toolbar.TFrame -background $color_bg_panel
+ttk::style configure Toolbar.TLabel \
+	-background $color_bg_panel -foreground $color_fg
 
 ttk::style configure TMenubutton \
 	-background $color_bg_overlay \
 	-foreground $color_fg \
-	-bordercolor $color_border \
+	-bordercolor $color_border_emphasis \
 	-arrowcolor $color_fg_muted \
 	-padding {8 4}
 ttk::style map TMenubutton \
-	-background [list active $color_bg_active]
+	-background [list active $color_bg_active] \
+	-bordercolor [list active $color_border_emphasis]
 
-ttk::style configure TCheckbutton \
-	-background $color_bg -foreground $color_fg -focuscolor $color_accent
-ttk::style map TCheckbutton \
-	-background [list active $color_bg] \
-	-foreground [list disabled $color_fg_subtle]
 ttk::style configure TRadiobutton \
-	-background $color_bg -foreground $color_fg -focuscolor $color_accent
+	-background $color_bg -foreground $color_fg -focuscolor $color_accent \
+	-indicatormargin {0 2 6 2} \
+	-indicatorbackground $color_bg_overlay \
+	-indicatorforeground $color_bg_overlay \
+	-upperbordercolor $color_border_emphasis \
+	-lowerbordercolor $color_border_emphasis
 ttk::style map TRadiobutton \
 	-background [list active $color_bg] \
-	-foreground [list disabled $color_fg_subtle]
+	-foreground [list disabled $color_fg_subtle] \
+	-indicatorbackground [list selected $color_accent_emphasis active $color_bg_active disabled $color_bg_panel] \
+	-indicatorforeground [list selected $color_fg disabled $color_fg_subtle] \
+	-upperbordercolor [list selected $color_accent_emphasis focus $color_accent] \
+	-lowerbordercolor [list selected $color_accent_emphasis focus $color_accent]
 
 ttk::style configure TEntry \
 	-fieldbackground $color_bg_overlay \
 	-foreground $color_fg \
-	-bordercolor $color_border \
+	-bordercolor $color_border_emphasis \
 	-lightcolor $color_bg_overlay \
 	-darkcolor $color_bg_overlay \
 	-insertcolor $color_fg \
@@ -885,7 +887,7 @@ ttk::style map TEntry \
 ttk::style configure TSpinbox \
 	-fieldbackground $color_bg_overlay \
 	-foreground $color_fg \
-	-bordercolor $color_border \
+	-bordercolor $color_border_emphasis \
 	-arrowcolor $color_fg_muted \
 	-insertcolor $color_fg \
 	-padding 4
@@ -896,7 +898,7 @@ ttk::style configure TCombobox \
 	-fieldbackground $color_bg_overlay \
 	-background $color_bg_overlay \
 	-foreground $color_fg \
-	-bordercolor $color_border \
+	-bordercolor $color_border_emphasis \
 	-arrowcolor $color_fg_muted \
 	-insertcolor $color_fg \
 	-padding 5
@@ -952,6 +954,33 @@ ttk::style configure Default \
 	-selectbackground $color_selection_bg -selectforeground $color_selection_fg
 
 . configure -background $color_bg
+
+# Set on macOS once the title bar is successfully extended over the window
+# content (see below), so .header knows to pad itself clear of the
+# traffic-light buttons that then float over its top-left corner.
+set using_custom_titlebar 0
+
+if {[is_MacOSX]} {
+	# Force the native dark title bar/traffic-light chrome regardless of
+	# the system-wide light/dark setting, so it doesn't clash with the
+	# dark theme. Older Tk builds lack -appearance entirely, hence catch.
+	catch {wm attributes . -appearance darkaqua}
+
+	# Extend the window's content under the title bar (the same mechanism
+	# native macOS apps use for a custom-colored title bar) so the sliver
+	# behind the traffic-light buttons picks up our own panel color instead
+	# of staying the fixed system dark-gray titlebar. Root's own background
+	# is what shows through there, so it's set to match the toolbar right
+	# below it; .header adds top padding so its buttons clear the buttons.
+	if {![catch {
+		wm attributes . -stylemask {
+			titled closable miniaturizable resizable fullsizecontentview
+		}
+	}]} {
+		. configure -background $color_bg_panel
+		set using_custom_titlebar 1
+	}
+}
 
 if {[is_Windows] || [is_MacOSX]} {
 	option add *Menu.tearOff 0
@@ -3394,27 +3423,38 @@ default {
 
 # -- Header Control
 #
-ttk::frame .header
+if {$using_custom_titlebar} {
+	# Clears the traffic-light buttons, which float over this frame's
+	# top-left corner now that the title bar shows our own panel color.
+	set header_padding {10 34 10 9}
+} else {
+	set header_padding {10 9}
+}
+ttk::frame .header -style Toolbar.TFrame -padding $header_padding
 ttk::label .header.cb \
+	-style Toolbar.TLabel \
 	-textvariable current_branch \
 	-anchor w \
 	-justify right
 
-ttk::frame .header.buttons
+ttk::frame .header.buttons -style Toolbar.TFrame
 
-ttk::button .header.buttons.rescan -text [mc Rescan] \
+rbutton .header.buttons.rescan -text [mc Rescan] \
+	-background $color_bg_panel \
 	-command ui_do_rescan
 pack .header.buttons.rescan -side top -fill x
 lappend disable_on_lock \
 	{.header.buttons.rescan conf -state}
 
-ttk::button .header.buttons.incall -text [mc "Stage Changed"] \
+rbutton .header.buttons.incall -text [mc "Stage Changed"] \
+	-background $color_bg_panel \
 	-command do_add_all
 pack .header.buttons.incall -side top -fill x
 lappend disable_on_lock \
 	{.header.buttons.incall conf -state}
 
-ttk::checkbutton .header.buttons.untracked \
+rcheckbutton .header.buttons.untracked \
+	-background $color_bg_panel \
 	-text [mc "Display Untracked"] \
 	-variable display_untracked \
 	-command ui_do_rescan
@@ -3423,11 +3463,11 @@ lappend disable_on_lock \
 	[list .header.buttons.untracked conf -state]
 
 
-ttk::frame .header.search_frame
-pack .header.search_frame -side top -fill x
+ttk::frame .header.search_frame -style Toolbar.TFrame
+pack .header.search_frame -side top -fill x -pady {0 10}
 
 set search_var ""
-ttk::entry .header.search_frame.entry -textvariable search_var
+rentry .header.search_frame.entry -textvariable search_var
 pack .header.search_frame.entry -side left -expand 1 -fill x
 
 proc filter_unstaged_files {varName index op} {
@@ -3440,11 +3480,14 @@ trace add variable search_var write filter_unstaged_files
 
 
 pack .header.buttons -side left -fill x
-pack .header.buttons.rescan -side left -fill x -padx 7
-pack .header.buttons.incall -side left -fill x -padx 7
-pack .header.buttons.untracked -side left -fill x -padx 7
+# Rescan gets no leading padx (0, not 8) so its left edge lines up with the
+# search box above it -- both sit flush against .header's own left padding.
+# Trailing padx on each button still gives the usual gap between them.
+pack .header.buttons.rescan -side left -fill x -padx {0 8}
+pack .header.buttons.incall -side left -fill x -padx 8
+pack .header.buttons.untracked -side left -fill x -padx 8
 pack .header.cb -side right -fill x
-pack .header -side top -fill x -padx 7 -pady 7
+pack .header -side top -fill x -pady {0 10}
 
 # -- Main Window Layout
 #
@@ -3537,7 +3580,7 @@ set ui_comm .vpane.lower.commarea.buffer.frame.t
 set ui_coml .vpane.lower.commarea.buffer.header.l
 
 if {![is_enabled nocommit]} {
-	ttk::checkbutton .vpane.lower.commarea.buffer.header.amend \
+	rcheckbutton .vpane.lower.commarea.buffer.header.amend \
 		-text [mc "Amend Last Commit"] \
 		-variable commit_type_is_amend \
 		-command do_select_commit_type
@@ -4100,7 +4143,7 @@ if {[is_enabled transport]} {
 	bind . <$M1B-Key-P> do_push_anywhere
 }
 
-bind . <$M1B-Key-f> {focus .header.search_frame.entry}
+bind . <$M1B-Key-f> {focus .header.search_frame.entry.e}
 bind . <$M1B-Key-k> {do_gitk --all}
 
 bind .   <Key-F5>     ui_do_rescan

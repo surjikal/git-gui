@@ -79,7 +79,7 @@ method _init {} {
 		"
 
 	if {$is_toplevel} {
-		ttk::button $w.ok -text [mc "Close"] \
+		rbutton $w.ok -text [mc "Close"] \
 			-state disabled \
 			-command [list destroy $w]
 		pack $w.ok -side bottom -anchor e -pady 10 -padx 10
