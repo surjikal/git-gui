@@ -356,8 +356,12 @@ unset oguimsg
 ## On Mac, bring the current Wish process window to front
 
 if {[tk windowingsystem] eq "aqua"} {
+	# osascript takes ~150ms+ just to spin up its scripting runtime, and
+	# nothing later in startup depends on the app actually being frontmost
+	# yet -- run it in the background so it still happens (usually well
+	# before the user can react) without blocking the rest of startup.
 	catch {
-		safe_exec [list osascript -e [format {
+		safe_exec_bg [list osascript -e [format {
 			tell application "System Events"
 				set frontmost of processes whose unix id is %d to true
 			end tell
@@ -4074,7 +4078,12 @@ if {[info exists repo_config(gui.geometry)]} {
 # -- Load window state
 #
 if {[info exists repo_config(gui.wmstate)]} {
-	catch {wm state . $repo_config(gui.wmstate)}
+	# Applying e.g. "zoomed" here costs ~100ms by itself on macOS, and it's
+	# paid before the window is even mapped, blocking the rest of startup
+	# for a state change nothing can see yet. Deferred the same way the
+	# pane sash positions above already are: the window appears at its
+	# default size first, then snaps to the saved state a moment later.
+	after idle [list catch [list wm state . $repo_config(gui.wmstate)]]
 }
 
 # -- Key Bindings
